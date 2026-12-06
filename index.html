@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Information Systems Society Dashboard</title>
+<style>
+:root{--ink:#fff;--mute:rgba(235,240,255,.72);--glass:rgba(255,255,255,.13);--edge:rgba(255,255,255,.30);--indigo:#1b1464;--blue:#2f5bea;--sky:#6fa8ff;--ice:#e8efff}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:18px 18px 110px 84px;
+background:linear-gradient(rgba(14,10,60,.55),rgba(14,10,60,.55)),url(background.jpg) center/cover fixed,
+radial-gradient(circle at 20% 15%,#3b5bdb 0,transparent 45%),radial-gradient(circle at 85% 80%,#5b3fd6 0,transparent 50%),linear-gradient(135deg,#0f0c3d,#1b1464 55%,#0c1a5c);background-attachment:fixed}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 8px 30px rgba(8,6,50,.35),inset 0 1px 0 rgba(255,255,255,.25);padding:18px}
+.rail{position:fixed;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;border-radius:32px;z-index:5}
+.rail img,.logo{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff}
+.rail a{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:17px;display:grid;place-items:center;text-decoration:none}
+.rail a.on{background:#fff;color:var(--indigo)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .logo{width:54px;height:54px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+h1{font-size:1.6rem}.sub{color:var(--mute);font-size:.85rem;margin-top:2px}
+.cta{background:#fff;color:var(--indigo);border-radius:20px;padding:10px 18px;text-decoration:none;font-size:.85rem;font-weight:600}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}
+.stat .n{font-size:1.9rem;font-weight:700;margin-top:6px;word-break:break-word}.stat .l{color:var(--mute);font-size:.8rem}
+.stat.hi{background:linear-gradient(135deg,rgba(47,91,234,.85),rgba(111,168,255,.55))}
+.row{display:grid;gap:14px;grid-template-columns:2fr 1fr;margin-top:14px}
+h2{font-size:1rem;margin-bottom:12px}
+.it{margin:12px 0;font-size:.82rem}.it .t{display:flex;justify-content:space-between;gap:8px}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.22);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),#fff);border-radius:5px;width:0;transition:width 1s}
+.donut{width:160px;height:160px;border-radius:50%;margin:8px auto;display:grid;place-items:center;background:conic-gradient(var(--sky) 0%,rgba(255,255,255,.2) 0)}
+.donut>div{width:116px;height:116px;border-radius:50%;background:#1b1464;display:grid;place-items:center;text-align:center}
+.donut b{font-size:1.7rem}.donut small{display:block;color:var(--mute);font-size:.7rem}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--edge)}th{color:var(--mute);font-weight:500}
+.pill{padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.2);font-size:.75rem}
+ul{padding-left:18px;font-size:.84rem}li{margin:6px 0}
+.nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:30px;max-width:94vw;overflow-x:auto;z-index:5}
+.nav a{color:var(--mute);text-decoration:none;font-size:.82rem;padding:9px 14px;border-radius:22px;white-space:nowrap}
+.nav a.on{background:#fff;color:var(--indigo);font-weight:600}
+#msg{padding:26px;text-align:center}
+#demo{display:none;margin-bottom:12px;padding:10px 16px;font-size:.8rem;text-align:center}
+section{scroll-margin-top:16px}
+@media(max-width:760px){body{padding:14px 12px 100px}.rail{display:none}.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}h1{font-size:1.25rem}.brand .logo{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<nav class="rail glass"><img src="logo.png" alt="" onerror="this.style.display='none'"><a class="on" href="#top">&#8962;</a><a href="#items">&#9733;</a><a href="#acts">&#9776;</a><a href="#plans">&#9993;</a></nav>
+<div class="top" id="top">
+ <div class="brand"><img class="logo" src="logo.png" alt="" onerror="this.style.display='none'"><div><h1 id="hi">Welcome</h1><div class="sub" id="upd">Loading...</div></div></div>
+ <a class="cta" id="cta" target="_blank">Submit evaluation</a>
+</div>
+<div id="demo" class="glass">Showing sample data. Connect your Web app URL in the settings to see real results.</div>
+<div id="msg" class="glass">Loading...</div>
+<main id="app" hidden>
+ <div class="grid" id="stats"></div>
+ <div class="row">
+  <section class="glass" id="items"><h2>Average per item (out of 4)</h2></section>
+  <section class="glass"><h2>Overall rating</h2><div class="donut" id="dn"><div><span><b id="dv">-</b><small id="dr"></small></span></div></div></section>
+ </div>
+ <section class="glass" id="acts" style="margin-top:14px"><h2>Activities</h2><div style="overflow-x:auto"><table id="tb"></table></div></section>
+ <section class="glass" id="plans" style="margin-top:14px"><h2>What participants plan to do after</h2><ul id="pl"></ul></section>
+</main>
+<nav class="nav glass"><a class="on" href="#top">Overview</a><a href="#items">Ratings</a><a href="#acts">Activities</a><a href="#plans">Feedback</a></nav>
+
+<script>
+// ---- SETTINGS ----
+var API_URL = 'https://script.google.com/macros/s/AKfycbyFWa9CVzsmm9LvzwOU52_laHRBGCK3eoqkWHB4AIbKRVYh9JsQzGjoUsboRHc5SSze/exec';
+var ORG_NAME = 'Information Systems Society';
+var FORM_URL = 'https://forms.gle/5cu5uSCSDprxkbLJ7';
+// ------------------
+var SAMPLE = {total:26,updated:new Date().toISOString(),overall:{avg:3.42,rating:'Outstanding'},
+ items:[{name:'Clarity of the presentation',avg:3.5,rating:'Outstanding'},{name:'Completeness of content',avg:3.3,rating:'Outstanding'},{name:'Relevance of the topic',avg:3.6,rating:'Outstanding'},{name:'Timeliness of the activity',avg:3.1,rating:'Very Satisfactory'},{name:'Comfort of the venue',avg:3.4,rating:'Outstanding'}],
+ activities:[{name:'CIC Webinar',responses:14,avg:3.6,rating:'Outstanding',interesting:'93%'},{name:'General Assembly',responses:12,avg:3.2,rating:'Very Satisfactory',interesting:'83%'}],
+ plans:['CIC Webinar: apply what I learned in my capstone','General Assembly: join a committee']};
+var $=function(id){return document.getElementById(id)};
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function stat(l,n,hi){var d=h('div','glass stat'+(hi?' hi':''));d.appendChild(h('div','l',l));d.appendChild(h('div','n',n));return d}
+function go(d,demo){
+ $('msg').remove();$('app').hidden=false;if(demo)$('demo').style.display='block';
+ var hr=new Date().getHours();
+ $('hi').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+ORG_NAME;
+ if(d.updated)$('upd').textContent='Updated '+new Date(d.updated).toLocaleString();
+ $('cta').href=FORM_URL;
+ var best=null;d.activities.forEach(function(a){if(a.avg!==''&&(!best||a.avg>best.avg))best=a});
+ $('stats').append(stat('Total responses',d.total),stat('Overall average',d.overall?d.overall.avg:'-',1),stat('Activities',d.activities.length),stat('Top activity',best?best.name:'-'));
+ d.items.forEach(function(it){
+  var b=h('div','it'),t=h('div','t');t.append(h('span','',it.name),h('b','',it.avg+' '+(it.rating||'')));
+  var bar=h('div','bar'),f=h('i');bar.append(f);b.append(t,bar);$('items').append(b);
+  setTimeout(function(){f.style.width=Math.min(100,it.avg/4*100)+'%'},100)});
+ if(d.overall){var p=d.overall.avg/4*100;$('dn').style.background='conic-gradient(var(--sky) '+p+'%,rgba(255,255,255,.2) 0)';$('dv').textContent=d.overall.avg;$('dr').textContent=d.overall.rating}
+ var tb=$('tb'),hd=h('tr');['Activity','Responses','Average','Rating','Interested'].forEach(function(x){hd.append(h('th','',x))});tb.append(hd);
+ d.activities.forEach(function(a){var r=h('tr');[a.name,a.responses,a.avg].forEach(function(x){r.append(h('td','',x))});
+  var c=h('td');c.append(h('span','pill',a.rating));r.append(c);r.append(h('td','',a.interesting));tb.append(r)});
+ d.plans.forEach(function(x){$('pl').append(h('li','',x))});
+}
+if(API_URL.indexOf('PASTE_')===0){go(SAMPLE,true)}
+else{fetch(API_URL).then(function(r){return r.json()}).then(function(d){go(d,false)}).catch(function(){$('msg').textContent='Could not load data. Check the Web app URL and that access is set to Anyone.'})}
+var links=document.querySelectorAll('.nav a');
+links.forEach(function(a){a.onclick=function(){links.forEach(function(x){x.classList.remove('on')});a.classList.add('on')}});
+</script>
+</body>
+</html>
