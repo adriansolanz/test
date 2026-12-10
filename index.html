@@ -42,6 +42,21 @@ ul{padding-left:18px;font-size:.84rem}li{margin:6px 0}
 #msg{padding:26px;text-align:center}
 #demo{display:none;margin-bottom:12px;padding:10px 16px;font-size:.8rem;text-align:center}
 section{scroll-margin-top:16px}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slidein{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.top{animation:fade .8s ease both}
+.rail{animation:slidein .7s .1s ease both}
+.nav{animation:rise .7s .3s ease both}
+.rv{opacity:0;transform:translateY(22px) scale(.97);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.stat,.rail a,.nav a,.cta{transition:background .25s,box-shadow .25s}
+.stat:hover{box-shadow:0 10px 34px rgba(111,168,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.cta:hover{box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.rail a:hover,.nav a:hover{background:rgba(255,255,255,.25);color:#fff}
+.rail a.on:hover,.nav a.on:hover{background:#fff;color:var(--indigo)}
+tbody tr,table tr{transition:background .2s}table tr:not(:first-child):hover{background:rgba(255,255,255,.1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 @media(max-width:760px){body{padding:14px 12px 100px}.rail{display:none}.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}h1{font-size:1.25rem}.brand .logo{width:44px;height:44px}}
 </style>
 </head>
@@ -66,9 +81,9 @@ section{scroll-margin-top:16px}
 
 <script>
 // ---- SETTINGS ----
-var API_URL = 'https://script.google.com/macros/s/AKfycbyFWa9CVzsmm9LvzwOU52_laHRBGCK3eoqkWHB4AIbKRVYh9JsQzGjoUsboRHc5SSze/exec';
+var API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
 var ORG_NAME = 'Information Systems Society';
-var FORM_URL = 'https://forms.gle/5cu5uSCSDprxkbLJ7';
+var FORM_URL = 'PASTE_YOUR_FORM_LINK_HERE';
 // ------------------
 var SAMPLE = {total:26,updated:new Date().toISOString(),overall:{avg:3.42,rating:'Outstanding'},
  items:[{name:'Clarity of the presentation',avg:3.5,rating:'Outstanding'},{name:'Completeness of content',avg:3.3,rating:'Outstanding'},{name:'Relevance of the topic',avg:3.6,rating:'Outstanding'},{name:'Timeliness of the activity',avg:3.1,rating:'Very Satisfactory'},{name:'Comfort of the venue',avg:3.4,rating:'Outstanding'}],
@@ -77,27 +92,66 @@ var SAMPLE = {total:26,updated:new Date().toISOString(),overall:{avg:3.42,rating
 var $=function(id){return document.getElementById(id)};
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function stat(l,n,hi){var d=h('div','glass stat'+(hi?' hi':''));d.appendChild(h('div','l',l));d.appendChild(h('div','n',n));return d}
+function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function merge(acts){
+ var g=[];
+ acts.slice().sort(function(a,b){return b.responses-a.responses}).forEach(function(a){
+  var n=norm(a.name),hit=null;
+  g.forEach(function(x){var m=x.key;if(n===m||n.indexOf(m)>-1||m.indexOf(n)>-1)hit=hit||x});
+  if(!hit){g.push({key:n,name:a.name,responses:0,sum:0,yes:0,rows:[]});hit=g[g.length-1]}
+  var w=Number(a.responses)||0,i=parseFloat(a.interesting);
+  hit.responses+=w;hit.sum+=(Number(a.avg)||0)*w;hit.yes+=(isNaN(i)?0:i/(String(a.interesting).indexOf('%')>-1?100:1))*w});
+ return g.map(function(x){var av=x.responses?Math.round(x.sum/x.responses*100)/100:'';
+  var r=av>=3.26?'Outstanding':av>=2.51?'Very Satisfactory':av>=1.76?'Satisfactory':'Fair';
+  return {name:x.name,responses:x.responses,avg:av,rating:r,interesting:x.responses?Math.round(x.yes/x.responses*100)+'%':''}})
+ .sort(function(a,b){return b.avg-a.avg});
+}
+function count(el,to,dec){
+ var t0=null,dur=1100;
+ function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(f);else el.textContent=dec?String(to):String(Math.round(to))}
+ requestAnimationFrame(f)}
+function sweep(el,to){
+ var t0=null,dur=1300;
+ function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.style.background='conic-gradient(var(--sky) '+(to*e)+'%,rgba(255,255,255,.2) 0)';if(p<1)requestAnimationFrame(f)}
+ requestAnimationFrame(f)}
+function reveal(){
+ var els=document.querySelectorAll('.rv');
+ if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08});
+ els.forEach(function(e){io.observe(e)})}
 function go(d,demo){
  $('msg').remove();$('app').hidden=false;if(demo)$('demo').style.display='block';
  var hr=new Date().getHours();
  $('hi').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+ORG_NAME;
  if(d.updated)$('upd').textContent='Updated '+new Date(d.updated).toLocaleString();
  $('cta').href=FORM_URL;
- var best=null;d.activities.forEach(function(a){if(a.avg!==''&&(!best||a.avg>best.avg))best=a});
- $('stats').append(stat('Total responses',d.total),stat('Overall average',d.overall?d.overall.avg:'-',1),stat('Activities',d.activities.length),stat('Top activity',best?best.name:'-'));
- d.items.forEach(function(it){
-  var b=h('div','it'),t=h('div','t');t.append(h('span','',it.name),h('b','',it.avg+' '+(it.rating||'')));
+ var acts=merge(d.activities);
+ var best=acts.length?acts[0]:null;
+ var s=$('stats');
+ var cards=[stat('Total responses','0'),stat('Overall average','0',1),stat('Activities','0'),stat('Top activity',best?best.name:'-')];
+ cards.forEach(function(c,i){c.classList.add('rv');c.style.transitionDelay=(i*110)+'ms';s.append(c)});
+ count(cards[0].children[1],Number(d.total)||0,0);
+ count(cards[1].children[1],d.overall?Number(d.overall.avg):0,2);
+ count(cards[2].children[1],acts.length,0);
+ if(!d.overall)cards[1].children[1].textContent='-';
+ d.items.forEach(function(it,i){
+  var b=h('div','it rv'),t=h('div','t');b.style.transitionDelay=(i*70)+'ms';t.append(h('span','',it.name),h('b','',it.avg+' '+(it.rating||'')));
   var bar=h('div','bar'),f=h('i');bar.append(f);b.append(t,bar);$('items').append(b);
-  setTimeout(function(){f.style.width=Math.min(100,it.avg/4*100)+'%'},100)});
- if(d.overall){var p=d.overall.avg/4*100;$('dn').style.background='conic-gradient(var(--sky) '+p+'%,rgba(255,255,255,.2) 0)';$('dv').textContent=d.overall.avg;$('dr').textContent=d.overall.rating}
+  setTimeout(function(){f.style.width=Math.min(100,it.avg/4*100)+'%'},500+i*80)});
+ if(d.overall){$('dv').textContent=d.overall.avg;$('dr').textContent=d.overall.rating;sweep($('dn'),d.overall.avg/4*100)}
  var tb=$('tb'),hd=h('tr');['Activity','Responses','Average','Rating','Interested'].forEach(function(x){hd.append(h('th','',x))});tb.append(hd);
- d.activities.forEach(function(a){var r=h('tr');[a.name,a.responses,a.avg].forEach(function(x){r.append(h('td','',x))});
+ acts.forEach(function(a){var r=h('tr');[a.name,a.responses,a.avg].forEach(function(x){r.append(h('td','',x))});
   var c=h('td');c.append(h('span','pill',a.rating));r.append(c);r.append(h('td','',a.interesting));tb.append(r)});
  d.plans.forEach(function(x){$('pl').append(h('li','',x))});
+ document.querySelectorAll('main > .row > section, main > section').forEach(function(e,i){e.classList.add('rv');e.style.transitionDelay=(i*90)+'ms'});
+ reveal();
 }
 if(API_URL.indexOf('PASTE_')===0){go(SAMPLE,true)}
 else{fetch(API_URL).then(function(r){return r.json()}).then(function(d){go(d,false)}).catch(function(){$('msg').textContent='Could not load data. Check the Web app URL and that access is set to Anyone.'})}
 var links=document.querySelectorAll('.nav a');
+if('IntersectionObserver' in window){var map={top:0,items:1,acts:2,plans:3};
+ var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]!==undefined){links.forEach(function(x){x.classList.remove('on')});links[map[e.target.id]].classList.add('on')}})},{threshold:.35});
+ ['top','items','acts','plans'].forEach(function(id){var e=$(id);if(e)so.observe(e)})}
 links.forEach(function(a){a.onclick=function(){links.forEach(function(x){x.classList.remove('on')});a.classList.add('on')}});
 </script>
 </body>
